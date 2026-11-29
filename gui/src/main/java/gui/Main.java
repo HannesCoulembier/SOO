@@ -3,6 +3,7 @@ package gui;
 import dashboard.DashboardManager;
 import eventbroker.EventBroker;
 
+import grabber.Grabber;
 import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -48,12 +49,14 @@ public class Main extends javafx.application.Application {
     }
 
     private void startDashboard() {
+
+        Grabber grabber = new Grabber();
         
-        LogManager logManager = new LogManager();
-        DashboardManager dashboardManager = new DashboardManager();
+        LogManager logManager = new LogManager(grabber);
+        DashboardManager dashboardManager = new DashboardManager(grabber);
 
         Pane logPane = logManager.getLogPanel().getContent();
-        Pane dashboardPane = dashboardManager.getLogPanel().getContent();
+        Pane dashboardPane = dashboardManager.getDashboardPanel().getContent();
 
         Text portIndicator = new Text("Currently connected on port: " + currentPort);
         TextField portInput = new TextField();

@@ -31,8 +31,8 @@ public class Grabber implements EventListener {
     }
 
     public void handleEvent(Event e){
-        System.out.println("GRABBER through call of handleEvent: " + e.getType() + " " + e.getPayload() + "");
-		analyseEvent(e);
+        // System.out.println("GRABBER through call of handleEvent: " + e.getType() + " " + e.getPayload() + "");
+		addEventToInventory(e);
         setCurrentEvent(e);
     }
 
@@ -43,9 +43,8 @@ public class Grabber implements EventListener {
         network.connect(InetAddress.getLocalHost(), 1024);
     }
 
-	// This method analyses an incoming event and registers its content in an inventory to keep track of the devices
-	// (entitiez) that have been detected in the energy platform.
-    private void analyseEvent(Event e) {
+	// This method registers an incoming event in an inventory to keep track of the devices that have been detected
+    private void addEventToInventory(Event e) {
         JSONObject obj = new JSONObject(e.getPayload());
         String id = (String)obj.get("id");
         Entity entity = new Entity();

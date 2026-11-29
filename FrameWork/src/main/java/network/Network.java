@@ -29,30 +29,31 @@ public class Network extends EventPublisher implements EventListener {
         conListener.start();
     }
 
-    public void connect(InetAddress address, int port) {
+    public boolean connect(InetAddress address, int port) {
         Socket socket;
         try {
             socket = new Socket(address, port);
         } catch (IOException e) {
             System.out.println("Couldn't connect to "+address+" at port: "+port);
-            return;
+            return false;
         }
-        connect(socket);
+        return connect(socket);
     }
 
-    public void connect(Socket socket) {
+    public boolean connect(Socket socket) {
         Connection con;
         try {
             con = new Connection(socket, this);
         } catch (EOFException e) { // Socket closed other side right after accepting, causing EOF exception when getting the streams
             System.out.println("Failed to connect: Socket closed");
-            return;
+            return false;
         } catch (IOException e) {
             e.printStackTrace();
-            return;
+            return false;
         }
         con.receive();
         connections.add(con);
+        return true;
     }
 
     public void terminate() {

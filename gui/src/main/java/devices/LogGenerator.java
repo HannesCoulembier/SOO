@@ -1,7 +1,8 @@
-package logger;
+package devices;
 
 import eventbroker.EventBroker;
 import eventbroker.EventPublisher;
+import logger.LogMessage;
 import network.Network;
 
 import java.io.BufferedReader;

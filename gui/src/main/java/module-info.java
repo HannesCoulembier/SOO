@@ -11,9 +11,11 @@ module gui {
     exports logger;
     exports widgets;
     exports dashboard;
+    exports devices;
 
     opens gui to javafx.fxml;
     opens widgets to javafx.fxml;
     opens logger to javafx.fxml;
     opens dashboard to javafx.fxml;
+    opens devices to javafx.fxml;
 }
