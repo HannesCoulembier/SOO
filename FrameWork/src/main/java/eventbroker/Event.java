@@ -14,7 +14,7 @@ public class Event implements Serializable {
         this.message = message;
     }
 
-    public String getMessage() {
+    public String getPayload() {
         return message;
     }
 

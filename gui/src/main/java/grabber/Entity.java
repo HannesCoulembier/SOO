@@ -1,4 +1,4 @@
-package entity;
+package grabber;
 
 import java.util.Objects;
 

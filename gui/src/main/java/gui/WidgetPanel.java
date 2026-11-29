@@ -1,4 +1,4 @@
-package entity;
+package gui;
 
 import javafx.scene.layout.Pane;
 
