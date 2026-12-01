@@ -37,13 +37,12 @@ public class DashboardApplication extends javafx.application.Application {
         if (checkPort(txt)) {
             currentPort = Integer.parseInt(txt);
 
-            EventBroker.getEventBroker().start();
-
             Network network = new Network();
             try {
-                boolean connected = network.connect(InetAddress.getLocalHost(), 1024);
+                network.connect(InetAddress.getLocalHost(), currentPort, true, 5, 1000);
                 startDashboard();
             } catch (IOException e) {
+                System.out.println("Failed to connect");
                 portInput.setText("");
             }
         } else {
@@ -53,6 +52,7 @@ public class DashboardApplication extends javafx.application.Application {
 
     private void startDashboard() {
 
+        EventBroker.getEventBroker().start();
         Grabber grabber = new Grabber();
         
         LogManager logManager = new LogManager(grabber);

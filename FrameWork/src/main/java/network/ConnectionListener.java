@@ -38,6 +38,5 @@ public class ConnectionListener extends Thread {
 
     public void terminate() {
         running = false;
-
     }
 }

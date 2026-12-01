@@ -2,30 +2,29 @@ package network;
 
 import eventbroker.Event;
 
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.net.SocketException;
-import java.time.zone.ZoneOffsetTransition;
 
 public class Connection {
     private Thread receiverThread = null;
     private volatile boolean receiverThreadRunning;
 
-    private Socket s;
-    private ObjectInputStream socketIn;
-    private ObjectOutputStream socketOut;
-    private Network network;
+    private final Socket s;
+    private final ObjectInputStream socketIn;
+    private final ObjectOutputStream socketOut;
+    private final Network network;
 
-    public Connection(Socket socket, Network netw) throws IOException {
+    private Runnable callbackAfterClose = new Thread(()->{});
+
+    public Connection(Socket socket, Network net) throws IOException {
         s = socket;
         socketOut = new ObjectOutputStream(s.getOutputStream());
         socketOut.flush();
         socketIn = new ObjectInputStream(s.getInputStream());
         isClosed = false;
-        network = netw;
+        network = net;
     }
     public synchronized void send(Event e) throws IOException {
         socketOut.writeObject(e);
@@ -35,14 +34,14 @@ public class Connection {
         if (receiverThread == null) {
             receiverThread = new Thread(() -> {
                 while (receiverThreadRunning) {
+                    Event e = null;
                     try {
-                        Event e = (Event) socketIn.readObject();
-                        network.receiveConnectionEvent(e, this);
-                    } catch (EOFException | SocketException e) {
-                        this.close();
-                    } catch (IOException | ClassNotFoundException e) {
-                        throw new RuntimeException(e);
+                        e = (Event) socketIn.readObject();
+                    } catch (IOException | ClassNotFoundException ex) {
+                        close();
+                        break;
                     }
+                    network.receiveConnectionEvent(e, this);
                 }
             });
             receiverThreadRunning = true;
@@ -59,5 +58,11 @@ public class Connection {
             throw new RuntimeException(e);
         }
         isClosed = true;
+        System.out.println("Connection closed");
+        this.callbackAfterClose.run();
+    }
+
+    public void setAfterClose(Runnable callback) {
+        this.callbackAfterClose = callback;
     }
 }

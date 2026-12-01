@@ -15,6 +15,7 @@ import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.util.UUID;
 
+import static java.lang.Math.max;
 import static java.lang.Math.sin;
 
 public class SolarPanelSimulator extends Thread implements EventListener {
@@ -30,7 +31,7 @@ public class SolarPanelSimulator extends Thread implements EventListener {
     private boolean turnedOn;
     private Double getOutput() {
         if (turnedOn) {
-            return sin((double) System.currentTimeMillis() /1000/2);
+            return max(sin((double) System.currentTimeMillis() /1000/2),0.0);
         }
         return 0.0;
     }
@@ -41,19 +42,12 @@ public class SolarPanelSimulator extends Thread implements EventListener {
 
         network = new Network();
 
-        // Establish connection
-        boolean connected;
-        do {
-            connected = network.connect(address, port);
-            if (!connected) {
-                try {
-                    sleep(1000);
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        } while (!connected);
-        // We now have a connection on the network
+        // Establish self reviving connection
+        try {
+            network.connect(address, port, true, -1, 1000);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
         id = UUID.randomUUID();
     }

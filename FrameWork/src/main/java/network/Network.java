@@ -5,68 +5,89 @@ import eventbroker.EventBroker;
 import eventbroker.EventListener;
 import eventbroker.EventPublisher;
 
-import java.io.EOFException;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Iterator;
 
+import static java.lang.Thread.sleep;
+
 public class Network extends EventPublisher implements EventListener {
     private ConnectionListener conListener = null;
     private final ArrayList<Connection> connections = new ArrayList<>();
     private final Object connections_lock = new Object();
 
+    private boolean running;
+
     public Network() {
-        System.out.println("Opening Network as a client");
         EventBroker e = EventBroker.getEventBroker();
         e.addEventListener(this);
+        running = true;
+        System.out.println("Opened Network as a client");
     }
     public Network(int serverPort) throws IOException, IllegalArgumentException {
-        System.out.println("Opening Network as a server");
         EventBroker e = EventBroker.getEventBroker();
         e.addEventListener(this);
 
         conListener = new ConnectionListener(this, serverPort);
         conListener.start();
+        running = true;
+        System.out.println("Opened Network as a server");
+    }
+    public void connect(InetAddress address, int port) throws IOException, IllegalArgumentException, NullPointerException {
+        connect(address, port, false, 1, 1000);
+    }
+    public void connect(InetAddress address, int port, boolean stayAlive, int attempts, int intervalMs) throws IOException, IllegalArgumentException, NullPointerException {
+        IOException lastException = null;
+        for (int i = 0; i < attempts || attempts < 0; i++) {
+            Socket socket;
+            try {
+                socket = new Socket(address, port);
+            } catch (IOException e) {
+                System.out.println("Failed opening socket, retrying in "+intervalMs+" ms. Attempt " + (i+1));
+                lastException = e;
+                try { sleep(intervalMs); } catch (InterruptedException ex) { throw new UnsupportedOperationException("Interrupts not supported.", ex); }
+                continue;
+            }
+            Connection con = new Connection(socket, this);
+            if (stayAlive) {
+                con.setAfterClose(()->{
+                    System.out.println("Reconnecting...");
+                    try {
+                        connect(address, port, stayAlive, attempts, intervalMs);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+            }
+            synchronized (connections_lock) {
+                connections.add(con);
+            }
+            con.receive();
+            System.out.println("Successfully connected");
+            return;
+        }
+        throw lastException;
     }
 
-    public boolean connect(InetAddress address, int port) {
-        Socket socket;
-        try {
-            socket = new Socket(address, port);
-        } catch (IOException e) {
-            System.out.println("Couldn't connect to "+address+" at port: "+port);
-            return false;
-        }
-        return connect(socket);
-    }
-
-    public boolean connect(Socket socket) {
-        Connection con;
-        try {
-            con = new Connection(socket, this);
-        } catch (EOFException e) { // Socket closed other side right after accepting, causing EOF exception when getting the streams
-            System.out.println("Failed to connect: Socket closed");
-            return false;
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public void connect(Socket socket) throws IOException {
+        Connection con = new Connection(socket, this);
         synchronized (connections_lock) {
             connections.add(con);
         }
         con.receive();
-        return true;
+        System.out.println("Successfully connected");
     }
 
     public void terminate() {
+        running = false;
         if (conListener != null)
             conListener.terminate();
         synchronized (connections_lock) {
             for (Connection con : connections) {
                 if (!con.isClosed) {
                     con.close();
-                    continue;
                 }
             }
         }

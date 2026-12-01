@@ -21,8 +21,8 @@ public class SolarPanelState extends SmartMeterState {
         long timeStamp = (long)obj.get("timeStamp");
         synchronized (states) {
             states.put(timeStamp, new StateRecord(
-                    (boolean)obj.get("turnedOn"),
-                    (Double)obj.get("output")
+                    obj.getBoolean("turnedOn"),
+                    obj.getDouble("output")
             ));
         }
     }
