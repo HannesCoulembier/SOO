@@ -65,7 +65,7 @@ public class DashboardApplication extends javafx.application.Application {
         TextField portInput = new TextField();
         portInput.setPromptText("Enter a port");
 
-        Button loginButton = new Button("Start");
+        Button loginButton = new Button("Connect");
 
         loginButton.setOnAction((event)-> {
             onLoginButton(portInput, event);

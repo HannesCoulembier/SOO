@@ -1,5 +1,6 @@
 package widgets;
 
+import gui.Controller;
 import gui.WidgetPanel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.Pane;
@@ -18,9 +19,9 @@ public class SolarPanelPanel extends WidgetPanel {
         loader.setLocation(getClass().getResource("SolarPanel.fxml"));
 
         loader.setControllerFactory((type)->{
-            SolarPanelController c = null;
+            Controller c = null;
             try {
-                c = (SolarPanelController) type.getDeclaredConstructor(String.class).newInstance(id);
+                c = (Controller) type.getDeclaredConstructor(String.class).newInstance(id);
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
                 throw new RuntimeException(e);
             }

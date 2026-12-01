@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Inventory {
 
@@ -30,7 +31,7 @@ public class Inventory {
     }
 
     private Inventory() {
-        detectedDevices = new HashMap<>();
+        detectedDevices = new ConcurrentHashMap<>();
     }
 
 }

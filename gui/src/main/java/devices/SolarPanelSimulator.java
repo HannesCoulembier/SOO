@@ -25,7 +25,6 @@ public class SolarPanelSimulator extends Thread implements EventListener {
 
     // Class fields
     private final UUID id;
-    private final Network network;
 
     // State
     private boolean turnedOn;
@@ -36,20 +35,21 @@ public class SolarPanelSimulator extends Thread implements EventListener {
         return 0.0;
     }
 
-    private SolarPanelSimulator(InetAddress address, int port) {
+    private SolarPanelSimulator(Network network, InetAddress address, int port) {
         turnedOn = true;
         EventBroker.getEventBroker().addEventListener("Action", this);
 
-        network = new Network();
-
-        // Establish self reviving connection
-        try {
-            network.connect(address, port, true, -1, 1000);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
         id = UUID.randomUUID();
+
+        // Establish self reviving connection (on a thread)
+        new Thread(()->{
+            try {
+                network.connect(address, port, true, -1, 1000);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }).start();
+
     }
 
     @Override
@@ -70,13 +70,8 @@ public class SolarPanelSimulator extends Thread implements EventListener {
             obj.put("turnedOn", turnedOn);
             (new EventPublisher()).publishEvent(new Event(type, obj.toString()));
 
-            try {
-                sleep(1000);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+            try { sleep(1000); } catch (InterruptedException ex) { throw new UnsupportedOperationException("Interrupts not supported.", ex); }
         }
-        network.terminate();
     }
 
     public static void main(String[] args) throws IOException {
@@ -84,12 +79,13 @@ public class SolarPanelSimulator extends Thread implements EventListener {
         EventBroker broker = EventBroker.getEventBroker();
         broker.start();
 
-        SolarPanelSimulator sim1 = new SolarPanelSimulator(InetAddress.getLocalHost(), 1024);
-        sim1.start();
-//        SolarPanelSimulator sim2 = new SolarPanelSimulator(InetAddress.getLocalHost(), 1024);
-//        sim2.start();
+        Network network = new Network();
+
+        SolarPanelSimulator sim = new SolarPanelSimulator(network, InetAddress.getLocalHost(), 1024);
+        sim.start();
 
         while (!new BufferedReader(new InputStreamReader(System.in)).readLine().equals("stop"));
         programRunning = false;
+        network.terminate();
     }
 }
