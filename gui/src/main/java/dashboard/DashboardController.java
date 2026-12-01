@@ -5,7 +5,7 @@ import gui.WidgetPanel;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
-import javafx.scene.layout.TilePane;
+import javafx.scene.layout.GridPane;
 
 public class DashboardController extends Controller {
     private final DashboardModel model;
@@ -13,7 +13,8 @@ public class DashboardController extends Controller {
     public DashboardController() { model = new DashboardModel(); }
 
     @FXML
-    private TilePane grid;
+    private GridPane grid;
+    private int widgetCount = 0;
 
     @Override
     public void initialize() {
@@ -22,7 +23,8 @@ public class DashboardController extends Controller {
                 if (change.wasAdded()) { // If this specific change describes items getting added
                     change.getAddedSubList().forEach(w->{
                         Platform.runLater(()->{
-                            grid.getChildren().add(w.getContent());
+                            grid.add(w.getContent(), widgetCount % grid.getColumnCount(), widgetCount / grid.getColumnCount());
+                            widgetCount++;
                         });
                     });
                 }
