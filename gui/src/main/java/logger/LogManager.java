@@ -1,6 +1,6 @@
 package logger;
 
-import grabber.Grabber;
+import smartmeter.Grabber;
 
 public class LogManager {
     private final LogPanel logPanel = new LogPanel();

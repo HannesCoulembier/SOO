@@ -1,8 +1,10 @@
 package logger;
 
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
+import java.awt.*;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -13,7 +15,9 @@ public class LogModel {
 
     public void addMessage(LogMessage message) {
         history.add(message);
-        logTextProperty.set(logTextProperty.get() + message.getPayload() + "\n");
+        Platform.runLater(() -> {
+            logTextProperty.set(logTextProperty.get() + message.getPayload() + "\n");
+        });
     }
     public List<LogMessage> getMessages() {
         return history;

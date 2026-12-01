@@ -1,9 +1,13 @@
 package devices;
 
+import eventbroker.Event;
 import eventbroker.EventBroker;
+import eventbroker.EventListener;
 import eventbroker.EventPublisher;
 import logger.LogMessage;
 import network.Network;
+import org.json.JSONObject;
+import widgets.SolarPanelPanel;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -12,47 +16,86 @@ import java.net.InetAddress;
 import java.util.UUID;
 
 import static java.lang.Math.sin;
-import static java.lang.Thread.sleep;
 
-public class SolarPanelSimulator {
-    public static void main(String[] args) throws IOException {
+public class SolarPanelSimulator extends Thread implements EventListener {
 
-        EventBroker broker = EventBroker.getEventBroker();
-        broker.start();
+    // Application fields
+    static boolean programRunning = true;
 
-        Network network = new Network();
-        boolean connected = network.connect(InetAddress.getLocalHost(), 1024);
-        while (!connected) {
-            try {
-                sleep(1000);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-            connected = network.connect(InetAddress.getLocalHost(), 1024);
+    // Class fields
+    private final UUID id;
+    private final Network network;
+
+    // State
+    private boolean turnedOn;
+    private Double getOutput() {
+        if (turnedOn) {
+            return sin((double) System.currentTimeMillis() /1000/2);
         }
+        return 0.0;
+    }
 
-        final UUID id = UUID.randomUUID();
+    private SolarPanelSimulator(InetAddress address, int port) {
+        turnedOn = true;
+        EventBroker.getEventBroker().addEventListener("Action", this);
 
-        final var ref = new Object() {
-            boolean running = true;
-        };
-        Thread thread = new Thread(()->{
-            while (ref.running) {
-                String payload = "{id:'"+id+"', panelClass:'widgets.SolarPanelPanel', time:"+System.currentTimeMillis()+", output:"+sin((double) System.currentTimeMillis() /1000/2)+"}";
-                System.out.println(payload);
-                (new EventPublisher()).publishEvent(new LogMessage("INFO", payload));
+        network = new Network();
+
+        // Establish connection
+        boolean connected;
+        do {
+            connected = network.connect(address, port);
+            if (!connected) {
                 try {
                     sleep(1000);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
             }
-        });
-        thread.start();
+        } while (!connected);
+        // We now have a connection on the network
+
+        id = UUID.randomUUID();
+    }
+
+    @Override
+    public void handleEvent(Event e) {
+        System.out.println("Received event from eventbroker" + e);
+    }
+
+    @Override
+    public void run() {
+        while (programRunning) {
+            String type = "StatusUpdate";
+            JSONObject obj = new JSONObject();
+            obj.put("id", id);
+            obj.put("panelClass", SolarPanelPanel.class.getName());
+            obj.put("stateClass", SolarPanelState.class.getName());
+            obj.put("timeStamp", System.currentTimeMillis());
+            obj.put("output", getOutput());
+            obj.put("turnedOn", turnedOn);
+            (new EventPublisher()).publishEvent(new Event(type, obj.toString()));
+
+            try {
+                sleep(1000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        network.terminate();
+    }
+
+    public static void main(String[] args) throws IOException {
+
+        EventBroker broker = EventBroker.getEventBroker();
+        broker.start();
+
+        SolarPanelSimulator sim1 = new SolarPanelSimulator(InetAddress.getLocalHost(), 1024);
+        sim1.start();
+//        SolarPanelSimulator sim2 = new SolarPanelSimulator(InetAddress.getLocalHost(), 1024);
+//        sim2.start();
 
         while (!new BufferedReader(new InputStreamReader(System.in)).readLine().equals("stop"));
-        ref.running = false;
-
-        network.terminate();
+        programRunning = false;
     }
 }

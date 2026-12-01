@@ -18,4 +18,6 @@ module gui {
     opens logger to javafx.fxml;
     opens dashboard to javafx.fxml;
     opens devices to javafx.fxml;
+    exports smartmeter;
+    opens smartmeter to javafx.fxml;
 }

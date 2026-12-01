@@ -1,18 +1,18 @@
 package widgets;
 
-import eventbroker.Event;
 import gui.WidgetModel;
 import javafx.application.Platform;
-import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.SimpleDoubleProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.property.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.scene.chart.XYChart;
 import org.json.JSONObject;
+
+import java.util.Iterator;
+import java.util.List;
 
 public class SolarPanelModel extends WidgetModel {
     private final StringProperty id;
-    private final DoubleProperty output = new SimpleDoubleProperty();
-
     public StringProperty idProperty() {
         return id;
     }
@@ -23,19 +23,26 @@ public class SolarPanelModel extends WidgetModel {
         this.id = new SimpleStringProperty(id);
     }
 
-    public DoubleProperty outputProperty() {
+    private final XYChart.Series<Long, Double> output = new XYChart.Series<>();
+    public XYChart.Series<Long, Double> outputProperty() {
         return output;
-    }
-    public Double getOutput() {
-        return output.get();
-    }
-    public void setOutput(Double newOutput) {
-        output.set(newOutput);
     }
 
     @Override
-    public void handleEvent(Event e) {
-        JSONObject obj = new JSONObject(e.getPayload());
-        Platform.runLater(()->{output.setValue((Double)obj.get("output"));});
+    public void applyUpdate(JSONObject dev) {
+        JSONObject data = dev.getJSONObject("timeStamps");
+        List<XYChart.Data<Long, Double>> outputPairs = data.keySet().stream()
+            .map(timestamp -> {
+                JSONObject record = data.getJSONObject(timestamp);
+
+                return new XYChart.Data<>(
+                        Long.parseLong(timestamp),
+                        record.getDouble("output")
+                );
+            })
+            .toList();
+        Platform.runLater(()->{
+            output.getData().setAll(outputPairs);
+        });
     }
 }

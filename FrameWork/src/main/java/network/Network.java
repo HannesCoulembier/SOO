@@ -10,17 +10,19 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 public class Network extends EventPublisher implements EventListener {
     private ConnectionListener conListener = null;
     private final ArrayList<Connection> connections = new ArrayList<>();
+    private final Object connections_lock = new Object();
 
     public Network() {
         System.out.println("Opening Network as a client");
         EventBroker e = EventBroker.getEventBroker();
         e.addEventListener(this);
     }
-    public Network(int serverPort) throws IOException {
+    public Network(int serverPort) throws IOException, IllegalArgumentException {
         System.out.println("Opening Network as a server");
         EventBroker e = EventBroker.getEventBroker();
         e.addEventListener(this);
@@ -48,34 +50,40 @@ public class Network extends EventPublisher implements EventListener {
             System.out.println("Failed to connect: Socket closed");
             return false;
         } catch (IOException e) {
-            e.printStackTrace();
-            return false;
+            throw new RuntimeException(e);
+        }
+        synchronized (connections_lock) {
+            connections.add(con);
         }
         con.receive();
-        connections.add(con);
         return true;
     }
 
     public void terminate() {
         if (conListener != null)
             conListener.terminate();
-        for (Connection con : connections) {
-            if (!con.isClosed) { con.close(); continue; }
+        synchronized (connections_lock) {
+            for (Connection con : connections) {
+                if (!con.isClosed) {
+                    con.close();
+                    continue;
+                }
+            }
         }
         System.out.println("Terminated Network");
     }
 
     public void receiveConnectionEvent(Event e, Connection c) {
         this.publishEvent(e);
-        synchronized (connections) {
+        synchronized (connections_lock) {
             connections.removeIf(cons -> cons.isClosed);
-        }
-        for (Connection cons : connections) {
-            if (cons != c) {
-                try {
-                    cons.send(e);
-                } catch (IOException ex) {
-                    ex.printStackTrace();
+            for (Connection cons : connections) {
+                if (cons != c) {
+                    try {
+                        cons.send(e);
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    }
                 }
             }
         }
@@ -83,14 +91,19 @@ public class Network extends EventPublisher implements EventListener {
 
     @Override
     public void handleEvent(Event e) {
-        for (Connection con : connections) {
-            if (con.isClosed) { connections.remove(con); continue; }
-            try {
-                con.send(e);
-            } catch (IOException ex) {
-                System.err.println("Couldn't send event due to the following error:");
-                ex.printStackTrace();
-                return;
+        synchronized (connections_lock) {
+            Iterator<Connection> it = connections.iterator();
+            while (it.hasNext()) {
+                Connection con = it.next();
+                if (con.isClosed) {
+                    it.remove();
+                    continue;
+                }
+                try {
+                    con.send(e);
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                }
             }
         }
     }

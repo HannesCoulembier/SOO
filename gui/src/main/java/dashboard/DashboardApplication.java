@@ -1,10 +1,10 @@
-package gui;
+package dashboard;
 
-import dashboard.DashboardManager;
 import eventbroker.EventBroker;
 
-import grabber.Grabber;
+import smartmeter.Grabber;
 import javafx.event.ActionEvent;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -17,8 +17,9 @@ import logger.LogManager;
 import network.Network;
 
 import java.io.IOException;
+import java.net.InetAddress;
 
-public class Main extends javafx.application.Application {
+public class DashboardApplication extends javafx.application.Application {
 
     private Stage primaryStage;
     private int currentPort = -1;
@@ -37,8 +38,10 @@ public class Main extends javafx.application.Application {
             currentPort = Integer.parseInt(txt);
 
             EventBroker.getEventBroker().start();
+
+            Network network = new Network();
             try {
-                Network network = new Network(currentPort);
+                boolean connected = network.connect(InetAddress.getLocalHost(), 1024);
                 startDashboard();
             } catch (IOException e) {
                 portInput.setText("");
@@ -53,7 +56,7 @@ public class Main extends javafx.application.Application {
         Grabber grabber = new Grabber();
         
         LogManager logManager = new LogManager(grabber);
-        DashboardManager dashboardManager = new DashboardManager(grabber);
+        DashboardManager dashboardManager = new DashboardManager();
 
         Pane logPane = logManager.getLogPanel().getContent();
         Pane dashboardPane = dashboardManager.getDashboardPanel().getContent();
@@ -68,6 +71,9 @@ public class Main extends javafx.application.Application {
             onLoginButton(portInput, event);
         });
         Pane reconnectPane = new HBox(portIndicator, portInput, loginButton);
+        HBox.setMargin(portIndicator, new Insets(10));
+        HBox.setMargin(portInput, new Insets(10));
+        HBox.setMargin(loginButton, new Insets(10));
 
         BorderPane root = new BorderPane();
         root.setTop(reconnectPane);

@@ -40,8 +40,8 @@ public class Connection {
                         network.receiveConnectionEvent(e, this);
                     } catch (EOFException | SocketException e) {
                         this.close();
-                    } catch (IOException | ClassNotFoundException ex) {
-                        ex.printStackTrace();
+                    } catch (IOException | ClassNotFoundException e) {
+                        throw new RuntimeException(e);
                     }
                 }
             });
@@ -56,7 +56,7 @@ public class Connection {
         try {
             s.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
         isClosed = true;
     }

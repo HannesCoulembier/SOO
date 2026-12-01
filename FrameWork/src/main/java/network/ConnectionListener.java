@@ -10,7 +10,7 @@ public class ConnectionListener extends Thread {
 
     Network network;
     ServerSocket serverSocket;
-    public ConnectionListener(Network netw, int serverPort) throws IOException {
+    public ConnectionListener(Network netw, int serverPort) throws IOException, IllegalArgumentException {
         network = netw;
         serverSocket = new ServerSocket(serverPort);
     }
@@ -25,14 +25,14 @@ public class ConnectionListener extends Thread {
                 else
                     socket.close();
             } catch (IOException e) {
-                e.printStackTrace();
+                throw new RuntimeException(e);
             }
         }
         // Close the serverSocket afterward
         try {
             serverSocket.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 
