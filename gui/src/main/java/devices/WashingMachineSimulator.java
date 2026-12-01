@@ -36,7 +36,7 @@ public class WashingMachineSimulator extends Thread implements EventListener {
     }
 
     private WashingMachineSimulator(Network network, InetAddress address, int port) {
-        turnedOn = true;
+        turnedOn = false;
         EventBroker.getEventBroker().addEventListener("Action", this);
 
         id = UUID.randomUUID();
@@ -54,7 +54,17 @@ public class WashingMachineSimulator extends Thread implements EventListener {
 
     @Override
     public void handleEvent(Event e) {
-        System.out.println("Received event from eventbroker" + e);
+        JSONObject payload = new JSONObject(e.getPayload());
+        String id = payload.getString("id");
+        if (id.equals(this.id.toString())) {
+            String action = payload.getString("action");
+            if (action.equals("turnOn")) {
+                turnedOn = true;
+            }
+            if (action.equals("turnOff")) {
+                turnedOn = false;
+            }
+        }
     }
 
     @Override

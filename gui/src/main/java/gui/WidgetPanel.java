@@ -9,7 +9,9 @@ public class WidgetPanel {
 
     private final String id;
     public String getId() { return id; }
-    public WidgetPanel(String id) { this.id = id; }
+    public WidgetPanel(String id) {
+        this.id = id;
+    }
 
     private Pane content = null;
     public Pane getContent() {

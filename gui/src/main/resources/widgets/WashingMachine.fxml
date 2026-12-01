@@ -6,11 +6,12 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.Button?>
 <AnchorPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="widgets.WashingMachineController">
    <VBox alignment="CENTER" maxWidth="Infinity" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
       <children>
          <Label fx:id="id" alignment="CENTER" contentDisplay="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" />
-         <LineChart fx:id="output" title="Output" animated="false" legendVisible="false">
+         <LineChart fx:id="output" title="Consumption" animated="false" legendVisible="false">
            <xAxis>
              <NumberAxis autoRanging="false" forceZeroInRange="false" side="BOTTOM" tickUnit="1000" />
            </xAxis>
@@ -18,6 +19,7 @@
              <NumberAxis autoRanging="false" forceZeroInRange="false" side="LEFT" tickUnit="1000" />
            </yAxis>
          </LineChart>
+          <Button fx:id="toggleButton"></Button>
       </children>
    </VBox>
 </AnchorPane>

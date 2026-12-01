@@ -8,6 +8,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.chart.XYChart;
 import org.json.JSONObject;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -22,6 +23,9 @@ public class SolarPanelModel extends WidgetModel {
     public SolarPanelModel(String id) {
         this.id = new SimpleStringProperty(id);
     }
+
+    private final BooleanProperty turnedOn = new SimpleBooleanProperty();
+    public BooleanProperty turnedOnProperty() { return turnedOn; }
 
     private final XYChart.Series<Long, Double> output = new XYChart.Series<>();
     public XYChart.Series<Long, Double> outputProperty() {
@@ -41,8 +45,17 @@ public class SolarPanelModel extends WidgetModel {
                 );
             })
             .toList();
+
+        Boolean mostRecentTurnedOn = data.keySet().stream()
+                .max(Comparator.comparingLong(Long::parseLong))
+                .map(timestamp -> data.getJSONObject(timestamp).getBoolean("turnedOn"))
+                .orElse(null);
+
+
         Platform.runLater(()->{
             output.getData().setAll(outputPairs);
+            if (mostRecentTurnedOn != null)
+                turnedOn.set(mostRecentTurnedOn);
         });
     }
 }

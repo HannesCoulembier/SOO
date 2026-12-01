@@ -4,7 +4,6 @@ import eventbroker.Event;
 import eventbroker.EventBroker;
 import javafx.application.Platform;
 import org.json.JSONArray;
-import smartmeter.Grabber;
 import gui.WidgetPanel;
 import javafx.collections.ObservableList;
 import org.json.JSONObject;

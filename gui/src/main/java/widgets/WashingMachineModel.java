@@ -2,11 +2,14 @@ package widgets;
 
 import gui.WidgetModel;
 import javafx.application.Platform;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.scene.chart.XYChart;
 import org.json.JSONObject;
 
+import java.util.Comparator;
 import java.util.List;
 
 public class WashingMachineModel extends WidgetModel {
@@ -26,6 +29,9 @@ public class WashingMachineModel extends WidgetModel {
         return output;
     }
 
+    private final BooleanProperty turnedOn = new SimpleBooleanProperty();
+    public BooleanProperty turnedOnProperty() { return turnedOn; }
+
     @Override
     public void applyUpdate(JSONObject dev) {
         JSONObject data = dev.getJSONObject("timeStamps");
@@ -35,12 +41,20 @@ public class WashingMachineModel extends WidgetModel {
 
                 return new XYChart.Data<>(
                         Long.parseLong(timestamp),
-                        record.getDouble("output")
+                        -record.getDouble("output")
                 );
             })
             .toList();
+
+        boolean mostRecentTurnedOn = data.keySet().stream()
+                .max(Comparator.comparingLong(Long::parseLong))
+                .map(timestamp -> data.getJSONObject(timestamp).getBoolean("turnedOn"))
+                .orElseThrow();
+
+
         Platform.runLater(()->{
             output.getData().setAll(outputPairs);
+            turnedOn.set(mostRecentTurnedOn);
         });
     }
 }
