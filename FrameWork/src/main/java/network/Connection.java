@@ -49,7 +49,8 @@ public class Connection {
         }
     }
     public boolean isClosed = true;
-    public void close() {
+    public synchronized void close() {
+        if (isClosed) return;
         if (receiverThread != null)
             receiverThreadRunning = false;
         try {

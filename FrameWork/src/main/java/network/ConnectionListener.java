@@ -3,6 +3,7 @@ package network;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketException;
 
 // listens for incoming connections
 public class ConnectionListener extends Thread {
@@ -24,6 +25,11 @@ public class ConnectionListener extends Thread {
                     network.connect(socket);
                 else
                     socket.close();
+            } catch (SocketException e) {
+                if (!serverSocket.isClosed()) {
+                    throw new RuntimeException(e);
+                }
+                break;
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -34,9 +40,15 @@ public class ConnectionListener extends Thread {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        System.out.println("Closed serverSocket");
     }
 
     public void terminate() {
         running = false;
+        try {
+            serverSocket.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

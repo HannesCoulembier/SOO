@@ -1,5 +1,6 @@
 package dashboard;
 
+import eventbroker.Event;
 import eventbroker.EventBroker;
 
 import smartmeter.Grabber;
@@ -41,6 +42,11 @@ public class DashboardApplication extends javafx.application.Application {
             try {
                 network.connect(InetAddress.getLocalHost(), currentPort, true, 5, 1000);
                 startDashboard();
+
+                primaryStage.setOnCloseRequest((e)->{
+                    EventBroker.getEventBroker().stop();
+                    network.terminate();
+                });
             } catch (IOException e) {
                 System.out.println("Failed to connect");
                 portInput.setText("");
@@ -108,6 +114,7 @@ public class DashboardApplication extends javafx.application.Application {
         primaryStage.setTitle("Login");
         primaryStage.setScene(loginScene);
         primaryStage.show();
+
         root.requestFocus(); // Makes sure the TextFields are not focused (so you can see the prompt text)
     }
     public static void main(String[] args) {

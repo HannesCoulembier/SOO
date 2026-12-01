@@ -40,7 +40,7 @@ public class Network extends EventPublisher implements EventListener {
     }
     public void connect(InetAddress address, int port, boolean stayAlive, int attempts, int intervalMs) throws IOException, IllegalArgumentException, NullPointerException {
         IOException lastException = null;
-        for (int i = 0; i < attempts || attempts < 0; i++) {
+        for (int i = 0; (i < attempts || attempts < 0) && running; i++) {
             Socket socket;
             try {
                 socket = new Socket(address, port);
@@ -48,11 +48,13 @@ public class Network extends EventPublisher implements EventListener {
                 System.out.println("Failed opening socket, retrying in "+intervalMs+" ms. Attempt " + (i+1));
                 lastException = e;
                 try { sleep(intervalMs); } catch (InterruptedException ex) { throw new UnsupportedOperationException("Interrupts not supported.", ex); }
+                if (!running) return;
                 continue;
             }
             Connection con = new Connection(socket, this);
             if (stayAlive) {
                 con.setAfterClose(()->{
+                    if (!running) return;
                     System.out.println("Reconnecting...");
                     try {
                         connect(address, port, stayAlive, attempts, intervalMs);
@@ -68,7 +70,8 @@ public class Network extends EventPublisher implements EventListener {
             System.out.println("Successfully connected");
             return;
         }
-        throw lastException;
+        if (running)
+            throw lastException;
     }
 
     public void connect(Socket socket) throws IOException {

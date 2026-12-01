@@ -87,5 +87,6 @@ public class SolarPanelSimulator extends Thread implements EventListener {
         while (!new BufferedReader(new InputStreamReader(System.in)).readLine().equals("stop"));
         programRunning = false;
         network.terminate();
+        broker.stop();
     }
 }

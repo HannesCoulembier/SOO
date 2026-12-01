@@ -6,9 +6,13 @@ import eventbroker.EventPublisher;
 import network.Network;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 
 public class SmartMeter extends EventPublisher {
+
+    private Network smartNetwork;
 
     private JSONObject getTotalStateAsJSON() {
         JSONObject obj = new JSONObject();
@@ -21,8 +25,7 @@ public class SmartMeter extends EventPublisher {
 
     public SmartMeter(int port) throws IOException {
         Grabber grabber = new Grabber();
-        EventBroker.getEventBroker().start();
-        Network smartNetwork = new Network(port);
+        smartNetwork = new Network(port);
 
         grabber.currentEventProperty().addListener((_,_,e)->{
             String payload = getTotalStateAsJSON().toString();
@@ -31,8 +34,17 @@ public class SmartMeter extends EventPublisher {
         });
     }
 
+    public void terminate() {
+        smartNetwork.terminate();
+    }
+
     static void main(String[] args) throws IOException, InterruptedException {
 
+        EventBroker.getEventBroker().start();
         SmartMeter smartMeter = new SmartMeter(1024);
+
+        while (!new BufferedReader(new InputStreamReader(System.in)).readLine().equals("stop"));
+        smartMeter.terminate();
+        EventBroker.getEventBroker().stop();
     }
 }
