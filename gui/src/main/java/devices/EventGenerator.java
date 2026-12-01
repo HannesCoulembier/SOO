@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
 
-public class LogGenerator {
+public class EventGenerator {
     public static void main(String[] args) throws IOException {
 
         EventBroker broker = EventBroker.getEventBroker();

@@ -1,6 +1,5 @@
 package dashboard;
 
-import eventbroker.Event;
 import eventbroker.EventBroker;
 
 import smartmeter.Grabber;
@@ -86,8 +85,8 @@ public class DashboardApplication extends javafx.application.Application {
         root.setCenter(dashboardPane);
         root.setBottom(logPane);
 
-        Scene testScene = new Scene(root, 1000, 600);
-        primaryStage.setScene(testScene);
+        Scene mainScene = new Scene(root, 1600, 1000);
+        primaryStage.setScene(mainScene);
         primaryStage.show();
     }
 

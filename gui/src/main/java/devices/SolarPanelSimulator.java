@@ -4,9 +4,9 @@ import eventbroker.Event;
 import eventbroker.EventBroker;
 import eventbroker.EventListener;
 import eventbroker.EventPublisher;
-import logger.LogMessage;
 import network.Network;
 import org.json.JSONObject;
+import smartmeter.SolarPanelState;
 import widgets.SolarPanelPanel;
 
 import java.io.BufferedReader;

@@ -46,15 +46,16 @@ public class WashingMachineModel extends WidgetModel {
             })
             .toList();
 
-        boolean mostRecentTurnedOn = data.keySet().stream()
+        Boolean mostRecentTurnedOn = data.keySet().stream()
                 .max(Comparator.comparingLong(Long::parseLong))
                 .map(timestamp -> data.getJSONObject(timestamp).getBoolean("turnedOn"))
-                .orElseThrow();
+                .orElse(null);
 
 
         Platform.runLater(()->{
             output.getData().setAll(outputPairs);
-            turnedOn.set(mostRecentTurnedOn);
+            if (mostRecentTurnedOn != null)
+                turnedOn.set(mostRecentTurnedOn);
         });
     }
 }

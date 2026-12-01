@@ -6,7 +6,7 @@ import eventbroker.EventListener;
 import eventbroker.EventPublisher;
 import network.Network;
 import org.json.JSONObject;
-import widgets.SolarPanelPanel;
+import smartmeter.WashingMachineState;
 import widgets.WashingMachinePanel;
 
 import java.io.BufferedReader;
@@ -16,7 +16,6 @@ import java.net.InetAddress;
 import java.util.UUID;
 
 import static java.lang.Math.max;
-import static java.lang.Math.sin;
 
 public class WashingMachineSimulator extends Thread implements EventListener {
 

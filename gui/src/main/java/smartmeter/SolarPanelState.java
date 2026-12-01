@@ -1,13 +1,12 @@
-package devices;
+package smartmeter;
 
 import org.json.JSONObject;
-import smartmeter.SmartMeterState;
 
 import java.util.HashMap;
 
-public class WashingMachineState extends SmartMeterState {
+public class SolarPanelState extends SmartMeterState {
 
-    public WashingMachineState(String id, String panelClass) {
+    public SolarPanelState(String id, String panelClass) {
         super(id, panelClass);
     }
 
