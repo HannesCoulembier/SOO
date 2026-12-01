@@ -22,6 +22,8 @@ public class SolarPanelSimulator extends Thread implements EventListener {
 
     // Application fields
     static boolean programRunning = true;
+    static Network network;
+    static EventPublisher publisher;
 
     // Class fields
     private final UUID id;
@@ -35,7 +37,7 @@ public class SolarPanelSimulator extends Thread implements EventListener {
         return 0.0;
     }
 
-    private SolarPanelSimulator(Network network, InetAddress address, int port) {
+    private SolarPanelSimulator(InetAddress address, int port) {
         turnedOn = true;
         EventBroker.getEventBroker().addEventListener("Action", this);
 
@@ -68,7 +70,7 @@ public class SolarPanelSimulator extends Thread implements EventListener {
             obj.put("timeStamp", System.currentTimeMillis());
             obj.put("output", getOutput());
             obj.put("turnedOn", turnedOn);
-            (new EventPublisher()).publishEvent(new Event(type, obj.toString()));
+            publisher.publishEvent(new Event(type, obj.toString()));
 
             try { sleep(1000); } catch (InterruptedException ex) { throw new UnsupportedOperationException("Interrupts not supported.", ex); }
         }
@@ -79,9 +81,10 @@ public class SolarPanelSimulator extends Thread implements EventListener {
         EventBroker broker = EventBroker.getEventBroker();
         broker.start();
 
-        Network network = new Network();
+        publisher = new EventPublisher();
+        network = new Network();
 
-        SolarPanelSimulator sim = new SolarPanelSimulator(network, InetAddress.getLocalHost(), 1024);
+        SolarPanelSimulator sim = new SolarPanelSimulator(InetAddress.getLocalHost(), 1024);
         sim.start();
 
         while (!new BufferedReader(new InputStreamReader(System.in)).readLine().equals("stop"));
