@@ -4,7 +4,7 @@ import org.json.JSONObject;
 
 import java.util.HashMap;
 
-public class WashingMachineState extends SmartMeterState {
+public class WashingMachineState extends SmartDeviceState {
 
     public WashingMachineState(String id, String panelClass) {
         super(id, panelClass);

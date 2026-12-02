@@ -42,10 +42,10 @@ public class Grabber implements EventListener {
                 throw new RuntimeException(ex);
             }
 
-            SmartMeterState ent;
+            SmartDeviceState ent;
             try {
                 ent = Inventory.getInstance().getOrCreateDevice(id, ()->{
-                    return (SmartMeterState)constructor.newInstance(id, panelClass);
+                    return (SmartDeviceState)constructor.newInstance(id, panelClass);
                 });
             } catch (Exception ex) {
                 throw new RuntimeException(ex);

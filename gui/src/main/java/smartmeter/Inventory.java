@@ -1,26 +1,23 @@
 package smartmeter;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class Inventory {
 
-    final private Map<String, SmartMeterState> detectedDevices;
-    public void addDeviceState(SmartMeterState smartMeterState) {
+    final private Map<String, SmartDeviceState> detectedDevices;
+    public void addDeviceState(SmartDeviceState smartMeterState) {
         this.detectedDevices.put(smartMeterState.getId(), smartMeterState);
     }
-    public Collection<SmartMeterState> getDetectedDevices() {
+    public Collection<SmartDeviceState> getDetectedDevices() {
         return detectedDevices.values();
     }
-    public SmartMeterState getOrCreateDevice(String id, Callable<SmartMeterState> constructor) throws Exception {
+    public SmartDeviceState getOrCreateDevice(String id, Callable<SmartDeviceState> constructor) throws Exception {
         if (detectedDevices.containsKey(id))
             return detectedDevices.get(id);
-        SmartMeterState newState = constructor.call();
+        SmartDeviceState newState = constructor.call();
         addDeviceState(newState);
         return newState;
     }
