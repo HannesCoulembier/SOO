@@ -27,7 +27,6 @@ public class SmartMeterPanel extends WidgetPanel {
             }
             return c;
         });
-        System.out.println("test");
 
         Pane dashboardPane = null;
         try {

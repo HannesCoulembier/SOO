@@ -19,7 +19,7 @@
              <NumberAxis autoRanging="false" forceZeroInRange="false" side="LEFT" tickUnit="1000" />
            </yAxis>
          </LineChart>
-          <Button fx:id="toggleButton"></Button>
+          <Button fx:id="toggleButton" />
       </children>
    </VBox>
 </AnchorPane>

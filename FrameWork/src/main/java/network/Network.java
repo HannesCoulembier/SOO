@@ -105,9 +105,8 @@ public class Network extends EventPublisher implements EventListener {
                 if (cons != c) {
                     try {
                         cons.send(e);
-                    } catch (IOException ex) {
-                        if (cons.isClosed) continue;
-                        throw new RuntimeException(ex);
+                    } catch (IOException _) {
+                        cons.close();
                     }
                 }
             }
@@ -127,6 +126,10 @@ public class Network extends EventPublisher implements EventListener {
                 try {
                     con.send(e);
                 } catch (IOException ex) {
+                    if (con.isClosed) {
+                        it.remove();
+                        return;
+                    }
                     throw new RuntimeException(ex);
                 }
             }

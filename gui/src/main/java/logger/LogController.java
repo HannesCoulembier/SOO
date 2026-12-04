@@ -8,6 +8,7 @@ public class LogController extends Controller {
     private final LogModel model;
     public LogController() {
         this.model = new LogModel();
+        this.model.setShownLogsCount(10);
     }
     public LogModel getLogModel() { return this.model; }
 

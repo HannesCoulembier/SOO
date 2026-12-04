@@ -23,14 +23,14 @@ public class Grabber implements EventListener {
     }
 
     public void handleEvent(Event e){
-		addEventToInventory(e);
+	    addEventToInventory(e);
         currentEvent.set(e);
     }
 
 	// This method registers an incoming event in an inventory to keep track of the devices that have been detected
     private void addEventToInventory(Event e) {
         JSONObject obj = new JSONObject(e.getPayload());
-        if (e.getType().equals("StatusUpdate")) {
+        if (e.getType().equals("StatusUpdate") || e.getType().equals("VisualUpdate")) {
             String id = (String)obj.get("id");
             String stateClass = (String)obj.get("stateClass");
             String panelClass = (String)obj.get("panelClass");
