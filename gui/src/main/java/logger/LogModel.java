@@ -27,7 +27,7 @@ public class LogModel {
             latestLogs = history
                     .subList(max(history.size() - shownLogsCount, 0), history.size())
                     .stream()
-                    .map(Event::getPayload)
+                    .map(Event::toString)
                     .collect(Collectors.joining("\n"));
         }
         Platform.runLater(() -> {

@@ -1,7 +1,9 @@
 package dashboard;
 
+import eventbroker.Event;
 import eventbroker.EventBroker;
 
+import eventbroker.EventPublisher;
 import smartmeter.Grabber;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -19,7 +21,12 @@ import network.Network;
 import java.io.IOException;
 import java.net.InetAddress;
 
+import static java.lang.Thread.sleep;
+
 public class DashboardApplication extends javafx.application.Application {
+    static boolean programRunning = true;
+
+    private final EventPublisher publisher = new EventPublisher();
 
     private Stage primaryStage;
     private int currentPort = -1;
@@ -35,12 +42,14 @@ public class DashboardApplication extends javafx.application.Application {
     private void onLoginButton(TextField portInput, ActionEvent event) {
         String txt = portInput.getText();
         if (checkPort(txt)) {
-            currentPort = Integer.parseInt(txt);
+            int p = Integer.parseInt(txt);
+            if (p == currentPort) return;
 
             Network network = new Network();
             try {
-                network.connect(InetAddress.getLocalHost(), currentPort, true, 5, 1000);
+                network.connect(InetAddress.getLocalHost(), p, true, 5, 1000);
                 startDashboard();
+                currentPort = p;
 
                 primaryStage.setOnCloseRequest((e)->{
                     EventBroker.getEventBroker().stop();
@@ -115,8 +124,17 @@ public class DashboardApplication extends javafx.application.Application {
         primaryStage.show();
 
         root.requestFocus(); // Makes sure the TextFields are not focused (so you can see the prompt text)
+
+        programRunning = true;
+        new Thread(()->{
+            while(programRunning) {
+                publisher.publishEvent(new Event("Pull", ""));
+                try { sleep(1000); } catch (InterruptedException ex) { throw new UnsupportedOperationException("Interrupts not supported.", ex); }
+            }
+        }).start();
     }
     public static void main(String[] args) {
         launch(args);
+        programRunning = false;
     }
 }
